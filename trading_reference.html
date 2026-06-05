@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trading Reference — News Impact Guide</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #ffffff;
+    --bg-secondary: #f7f6f3;
+    --bg-tertiary: #f1f0ec;
+    --text-primary: #1a1a1a;
+    --text-secondary: #555;
+    --text-tertiary: #999;
+    --border: rgba(0,0,0,0.1);
+    --border-hover: rgba(0,0,0,0.18);
+    --up-bg: #eaf3de;
+    --up-text: #27500a;
+    --up-strong-bg: #c0dd97;
+    --up-strong-text: #1e3d06;
+    --down-bg: #fcebeb;
+    --down-text: #791f1f;
+    --down-strong-bg: #f7c1c1;
+    --down-strong-text: #4f1212;
+    --mixed-bg: #faeeda;
+    --mixed-text: #633806;
+    --neutral-bg: #f1f0ec;
+    --neutral-text: #555;
+    --accent: #0d1b2a;
+    --gold: #c9a84c;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1a1a1a;
+      --bg-secondary: #242424;
+      --bg-tertiary: #2e2e2e;
+      --text-primary: #f0ede8;
+      --text-secondary: #aaa;
+      --text-tertiary: #666;
+      --border: rgba(255,255,255,0.1);
+      --border-hover: rgba(255,255,255,0.2);
+      --up-bg: #173404;
+      --up-text: #c0dd97;
+      --up-strong-bg: #27500a;
+      --up-strong-text: #eaf3de;
+      --down-bg: #501313;
+      --down-text: #f7c1c1;
+      --down-strong-bg: #791f1f;
+      --down-strong-text: #fcebeb;
+      --mixed-bg: #412402;
+      --mixed-text: #fac775;
+      --neutral-bg: #2e2e2e;
+      --neutral-text: #aaa;
+      --accent: #f0ede8;
+      --gold: #c9a84c;
+    }
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text-primary);
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  .page {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  header {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 1.25rem;
+    margin-bottom: 1.75rem;
+  }
+
+  .header-top {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 4px;
+  }
+
+  h1 {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--text-primary);
+    letter-spacing: -0.3px;
+  }
+
+  .header-sub {
+    font-size: 12px;
+    color: var(--text-tertiary);
+  }
+
+  .header-desc {
+    font-size: 13px;
+    color: var(--text-secondary);
+    max-width: 600px;
+  }
+
+  .filter-bar {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 1.25rem;
+  }
+
+  .filter-btn {
+    padding: 5px 13px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.12s;
+    font-family: inherit;
+  }
+
+  .filter-btn:hover { background: var(--bg-secondary); border-color: var(--border-hover); }
+
+  .filter-btn.active {
+    background: var(--text-primary);
+    color: var(--bg);
+    border-color: var(--text-primary);
+  }
+
+  .event-card {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 8px;
+    overflow: hidden;
+    transition: border-color 0.12s;
+    background: var(--bg);
+  }
+
+  .event-card:hover { border-color: var(--border-hover); }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px 16px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .event-tag {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 4px;
+    white-space: nowrap;
+    letter-spacing: 0.03em;
+  }
+
+  .tag-fomc { background: #b5d4f4; color: #0c447c; }
+  .tag-cpi  { background: #f5c4b3; color: #712b13; }
+  .tag-ppi  { background: #fac775; color: #633806; }
+  .tag-nfp  { background: #c0dd97; color: #27500a; }
+  .tag-gdp  { background: #cecbf6; color: #3c3489; }
+  .tag-pce  { background: #f4c0d1; color: #72243e; }
+  .tag-jolts { background: #9fe1cb; color: #085041; }
+  .tag-ism  { background: #d3d1c7; color: #444441; }
+
+  @media (prefers-color-scheme: dark) {
+    .tag-fomc { background: #0c447c; color: #b5d4f4; }
+    .tag-cpi  { background: #712b13; color: #f5c4b3; }
+    .tag-ppi  { background: #633806; color: #fac775; }
+    .tag-nfp  { background: #27500a; color: #c0dd97; }
+    .tag-gdp  { background: #3c3489; color: #cecbf6; }
+    .tag-pce  { background: #72243e; color: #f4c0d1; }
+    .tag-jolts { background: #085041; color: #9fe1cb; }
+    .tag-ism  { background: #444441; color: #d3d1c7; }
+  }
+
+  .event-name {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-primary);
+    flex: 1;
+  }
+
+  .event-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .event-freq {
+    font-size: 11px;
+    color: var(--text-tertiary);
+    white-space: nowrap;
+  }
+
+  .chevron {
+    font-size: 13px;
+    color: var(--text-tertiary);
+    transition: transform 0.2s;
+    flex-shrink: 0;
+  }
+
+  .card-body {
+    display: none;
+    padding: 0 16px 16px;
+    border-top: 1px solid var(--border);
+  }
+
+  .card-body.open { display: block; }
+
+  .definition {
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.65;
+    padding: 12px 14px;
+    background: var(--bg-secondary);
+    border-radius: 6px;
+    margin: 12px 0;
+    border-left: 2px solid var(--gold);
+  }
+
+  .scenarios {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  @media (max-width: 580px) {
+    .scenarios { grid-template-columns: 1fr; }
+  }
+
+  .scenario {
+    border-radius: 8px;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+  }
+
+  .scenario.above { background: var(--up-bg); }
+  .scenario.below { background: var(--down-bg); }
+
+  .scenario-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 5px;
+  }
+
+  .scenario.above .scenario-label { color: var(--up-strong-text); }
+  .scenario.below .scenario-label { color: var(--down-strong-text); }
+
+  .scenario-text {
+    font-size: 12px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+    margin-bottom: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .asset-block { margin-top: 8px; }
+
+  .asset-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+
+  .asset-name {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-tertiary);
+    width: 34px;
+    flex-shrink: 0;
+    padding-top: 3px;
+  }
+
+  .asset-detail { flex: 1; }
+
+  .impact-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 4px;
+    white-space: nowrap;
+    margin-bottom: 3px;
+  }
+
+  .impact-up-strong    { background: var(--up-strong-bg); color: var(--up-strong-text); }
+  .impact-up-mild      { background: var(--up-bg); color: var(--up-text); }
+  .impact-down-strong  { background: var(--down-strong-bg); color: var(--down-strong-text); }
+  .impact-down-mild    { background: var(--down-bg); color: var(--down-text); }
+  .impact-mixed        { background: var(--mixed-bg); color: var(--mixed-text); }
+  .impact-neutral      { background: var(--neutral-bg); color: var(--neutral-text); }
+
+  .impact-reason {
+    font-size: 11px;
+    color: var(--text-tertiary);
+    line-height: 1.45;
+  }
+
+  .timing-row {
+    display: flex;
+    gap: 20px;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+
+  .timing-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+
+  .timing-label { color: var(--text-tertiary); }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 1.25rem;
+    padding: 10px 14px;
+    background: var(--bg-secondary);
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--text-secondary);
+  }
+
+  .legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+
+  footer {
+    margin-top: 2.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+    font-size: 11px;
+    color: var(--text-tertiary);
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <div class="header-top">
+      <h1>News Impact Reference Guide</h1>
+      <span class="header-sub">GC · NQ · ES</span>
+    </div>
+    <p class="header-desc">How high-impact US economic releases move gold futures (GC) and equity index futures (NQ/ES). Click any event to expand.</p>
+  </header>
+
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:#c0dd97"></div> Up strongly</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#eaf3de; border:1px solid #c0dd97"></div> Up mildly</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#faeeda"></div> Mixed</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#f7c1c1"></div> Down mildly</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#e24b4a"></div> Down strongly</div>
+  </div>
+
+  <div class="filter-bar" id="filterBar">
+    <button class="filter-btn active" data-filter="all" onclick="filterCards('all')">All events</button>
+    <button class="filter-btn" data-filter="inflation" onclick="filterCards('inflation')">Inflation</button>
+    <button class="filter-btn" data-filter="growth" onclick="filterCards('growth')">Growth</button>
+    <button class="filter-btn" data-filter="employment" onclick="filterCards('employment')">Employment</button>
+    <button class="filter-btn" data-filter="fed" onclick="filterCards('fed')">Fed policy</button>
+  </div>
+
+  <div id="cardContainer"></div>
+
+  <footer>
+    For informational purposes only. Does not constitute financial advice. Always verify release schedules and data before trading.
+  </footer>
+
+</div>
+
+<script>
+const events = [
+  {
+    id:"fomc", tag:"tag-fomc", tagText:"FOMC", name:"FOMC Rate Decision", freq:"8× per year", category:"fed",
+    definition:"The Federal Open Market Committee sets the federal funds rate — the overnight lending rate that ripples through the entire economy. The rate decision itself is usually telegraphed in advance; what moves markets is the statement language and Powell/Warsh's press conference. Key phrases: easing bias, data-dependent, transitory, prepared to act.",
+    above:{ label:"Hawkish surprise — rate hike or aggressive language", text:"The Fed signals it will raise rates or hold higher for longer. Real yields rise. Dollar strengthens. Risk appetite falls.",
+      gc:["Down strongly","Higher rates raise the opportunity cost of holding non-yielding gold. Dollar strength adds downward pressure."],
+      nqes:["Down strongly","Higher discount rates compress equity valuations, especially long-duration growth stocks in NQ. ES follows broadly lower."] },
+    below:{ label:"Dovish surprise — cut or soft language", text:"The Fed signals cuts or a softer stance. Real yields fall. Dollar weakens. Risk appetite improves.",
+      gc:["Up strongly","Lower real yields reduce gold's opportunity cost. Dollar weakness makes gold cheaper globally, lifting demand."],
+      nqes:["Up strongly","Lower discount rates boost valuations. NQ (tech-heavy) benefits more than ES. Both rally."] },
+    cest:"20:00 CEST", release:"Statement + press conference"
+  },
+  {
+    id:"cpi", tag:"tag-cpi", tagText:"CPI", name:"Consumer Price Index (CPI)", freq:"Monthly", category:"inflation",
+    definition:"CPI measures average price changes paid by urban consumers for a fixed basket of goods/services. Published by the BLS. Headline includes food and energy; core strips those out. Higher-than-expected CPI implies the Fed must stay tight. Note: the Fed officially targets PCE, not CPI — but CPI drives market expectations and is the most-watched inflation release.",
+    above:{ label:"Hotter than expected — CPI beats forecast", text:"Inflation is accelerating. The Fed is less likely to cut, may even hike. Real yields rise. Dollar strengthens.",
+      gc:["Mixed — slight down","Short-term: hawkish rate expectations weigh on gold. Medium-term: persistent inflation supports gold as an inflation hedge. Net effect depends on the magnitude of the beat."],
+      nqes:["Down moderately","Higher-for-longer rates compress valuations. NQ is more sensitive than ES. Both tend to fall on a hot surprise."] },
+    below:{ label:"Cooler than expected — CPI misses forecast", text:"Inflation is decelerating. Rate cuts become more probable. Real yields fall. Dollar may weaken.",
+      gc:["Up moderately","Lower rate expectations reduce gold's opportunity cost. Dollar weakness adds upside. Clear bullish catalyst."],
+      nqes:["Up moderately","Rate-cut hopes boost valuations. NQ leads the rally. ES follows. Risk appetite improves broadly."] },
+    cest:"14:30 CEST", release:"~12th of following month"
+  },
+  {
+    id:"pce", tag:"tag-pce", tagText:"PCE", name:"PCE Price Index", freq:"Monthly", category:"inflation",
+    definition:"The Federal Reserve's officially preferred inflation gauge — the Fed targets 2% PCE, not CPI. PCE has broader coverage (includes employer-paid items like healthcare) and uses a chain-weighted formula. It typically runs 0.3–0.5 points below CPI. PCE moves gold and rates more directly than CPI because it is the number inside the Fed's reaction function.",
+    above:{ label:"Hotter than expected — PCE beats forecast", text:"The Fed's own gauge is re-accelerating. Rate-cut probability falls or rate-hike probability rises. Most hawkish data point possible.",
+      gc:["Down strongly","PCE directly drives Fed policy. A hot print locks in higher-for-longer rates and crushes rate-cut bets — gold's primary bullish narrative."],
+      nqes:["Down strongly","Higher-for-longer hits growth stocks hardest (NQ). ES also falls. Magnitude depends on how much PCE beats."] },
+    below:{ label:"Cooler than expected — PCE misses forecast", text:"The Fed's internal compass is pointing down. Rate cuts become live possibilities. Real yields fall. Dollar weakens.",
+      gc:["Up strongly","A cool PCE reading is the cleanest bullish catalyst for gold — it directly reopens the rate-cut conversation that the Fed cares about most."],
+      nqes:["Up strongly","Rate-cut hopes powerfully re-priced. NQ leads. Both indices rally strongly."] },
+    cest:"14:30 CEST", release:"End of following month (Personal Income & Outlays)"
+  },
+  {
+    id:"ppi", tag:"tag-ppi", tagText:"PPI", name:"Producer Price Index (PPI)", freq:"Monthly", category:"inflation",
+    definition:"PPI measures price changes at the wholesale/producer level — what factories and suppliers charge before goods reach consumers. It is a leading indicator for CPI: if producers pay more, those costs typically pass through to consumers within 1–2 months. Lower-impact than CPI/PCE but useful as a forward-looking inflation signal. Watch 'final demand' PPI as the headline sub-component.",
+    above:{ label:"Hotter than expected — PPI beats forecast", text:"Pipeline inflation is building. Expect CPI to follow higher in coming months. Mildly hawkish.",
+      gc:["Down mildly","A hot PPI signals future CPI pressure, keeping the Fed on hold longer. Mild negative for gold — not a strong catalyst on its own."],
+      nqes:["Down mildly","Pipeline inflation concerns add modest selling pressure. Effect is smaller than CPI/PCE."] },
+    below:{ label:"Cooler than expected — PPI misses forecast", text:"Inflation pipeline is clearing. CPI relief is likely ahead. Mildly dovish.",
+      gc:["Up mildly","Soft PPI signals easing price pressure in coming months, slightly improving rate-cut prospects."],
+      nqes:["Up mildly","Pipeline disinflation mildly positive for rates-sensitive equities."] },
+    cest:"14:30 CEST", release:"~10th–15th of following month"
+  },
+  {
+    id:"nfp", tag:"tag-nfp", tagText:"NFP", name:"Non-Farm Payrolls (NFP)", freq:"Monthly — 1st Friday", category:"employment",
+    definition:"NFP measures total jobs added or lost in the US economy, excluding farm workers. Most widely-watched single data release globally. Also watch: unemployment rate, average hourly earnings (wage inflation), and prior-month revisions — which can be as market-moving as the headline. A strong jobs market means the economy can absorb higher rates, reducing Fed urgency to cut.",
+    above:{ label:"Stronger than expected — NFP beats forecast", text:"Labour market is robust. The Fed has no urgency to cut. Rate-cut expectations are pushed out further.",
+      gc:["Down moderately","A hot labour market delays rate cuts — the primary catalyst for gold's bull case. Good economic news is often bad news for gold short-term."],
+      nqes:["Mixed — 'good news is bad news'","Strong NFP lifts equities on growth optimism, but then pulls them down as rate-cut hopes fade. NQ more sensitive to the rates story; ES may hold better. Expect a whipsaw."] },
+    below:{ label:"Weaker than expected — NFP misses forecast", text:"Labour market softening. The Fed has more room to cut. Rate expectations shift dovish.",
+      gc:["Up moderately","Labour market weakness reopens the rate-cut conversation, reducing gold's opportunity cost. Bullish catalyst."],
+      nqes:["Down initially, then mixed","Weak jobs data initially signals recession risk (negative). But rate-cut hopes can then lift equities — particularly NQ — creating a whipsaw pattern."] },
+    cest:"14:30 CEST", release:"1st Friday of each month"
+  },
+  {
+    id:"gdp", tag:"tag-gdp", tagText:"GDP", name:"GDP Advance Estimate", freq:"Quarterly", category:"growth",
+    definition:"GDP measures total value of all goods and services produced in the US. The 'advance' estimate is the first and most market-moving of three releases — published ~30 days after the quarter ends. Combined with the embedded PCE deflator, GDP can signal either growth momentum or stagflation (weak growth + high inflation), the most complex scenario for both gold and equities.",
+    above:{ label:"Stronger than expected — GDP beats forecast", text:"Economy growing robustly. The Fed has less reason to cut. Higher-for-longer rates likely.",
+      gc:["Down mildly","Strong GDP reduces rate-cut urgency — mild negative for gold. Strong growth also limits safe-haven demand. Net effect often modest."],
+      nqes:["Up strongly","Strong growth directly supports corporate earnings. Equity risk appetite improves. Both NQ and ES rally; ES tends to benefit more from pure growth momentum."] },
+    below:{ label:"Weaker than expected — GDP misses forecast", text:"Growth slowing. Recession risk rises. The Fed may need to cut to support the economy.",
+      gc:["Up — but check PCE component","Weak GDP + soft PCE = rate cuts likely → bullish. Weak GDP + hot PCE = stagflation → strongly bullish. The PCE print within the same release is crucial."],
+      nqes:["Down strongly","Recession risk is bad for earnings. Both indices sell off. NQ may briefly bounce if rate cuts re-priced, but typically both fall significantly on a GDP miss."] },
+    cest:"14:30 CEST", release:"~30 days after quarter end"
+  },
+  {
+    id:"jolts", tag:"tag-jolts", tagText:"JOLTS", name:"JOLTS Job Openings", freq:"Monthly", category:"employment",
+    definition:"JOLTS (Job Openings and Labor Turnover Survey) measures open positions in the US economy. High openings relative to unemployed workers signals a tight labour market — giving workers bargaining power and keeping wage inflation elevated. The Fed watches JOLTS as a lead indicator of wage pressure. The 'quits rate' (workers voluntarily leaving) is a particularly useful sub-signal of labour market confidence.",
+    above:{ label:"Higher than expected — more job openings", text:"Labour market tighter than expected. Wage inflation risk elevated. The Fed stays cautious about cutting.",
+      gc:["Down mildly","Tight labour market delays rate cuts. Minor negative for gold. JOLTS is secondary — not a major catalyst on its own."],
+      nqes:["Mixed","More openings suggest economic strength (positive for earnings) but higher-for-longer rates (negative for NQ's growth premium). Net effect is often small."] },
+    below:{ label:"Lower than expected — fewer job openings", text:"Labour market loosening. Wage pressure easing. Fed has more cover to cut.",
+      gc:["Up mildly","Looser labour market improves the case for rate cuts. Mildly supportive for gold."],
+      nqes:["Down mildly","Fewer openings signals softer demand. Minor negative for equities. Market weights rate-cut implication vs demand signal."] },
+    cest:"16:00 CEST", release:"~5 weeks after reference month"
+  },
+  {
+    id:"ism", tag:"tag-ism", tagText:"ISM", name:"ISM PMI (Manufacturing & Services)", freq:"Monthly", category:"growth",
+    definition:"ISM PMI surveys purchasing managers on new orders, production, employment, and inventories. Above 50 = expansion; below 50 = contraction. Manufacturing PMI releases 1st of the month; Services PMI on the 3rd business day. Services carries more weight — it represents ~70% of the US economy. The employment sub-index is also used as an NFP leading indicator.",
+    above:{ label:"Above 50 and above forecast — expansion beat", text:"Business activity expanding faster than expected. Growth optimism rises. Fed has less reason to cut.",
+      gc:["Down mildly","Growth beats reduce rate-cut urgency. Minor headwind for gold. Not a major catalyst unless significantly above forecast."],
+      nqes:["Up moderately","Expansion signals positive for earnings and economic momentum. Risk appetite improves. Both NQ and ES benefit."] },
+    below:{ label:"Below 50 or below forecast — contraction / miss", text:"Business activity contracting or slowing faster than expected. Recession risk rises.",
+      gc:["Up mildly","Contraction signals increase safe-haven demand and raise rate-cut expectations — both supportive for gold."],
+      nqes:["Down moderately","Contraction signals weaker earnings ahead. Equities sell off. Services PMI below 50 is particularly negative."] },
+    cest:"16:00 CEST", release:"1st business day (Mfg) / 3rd business day (Services)"
+  }
+];
+
+const impactMap = {
+  "Up strongly":"impact-up-strong","Up moderately":"impact-up-strong",
+  "Up mildly":"impact-up-mild","Up — but check PCE component":"impact-up-mild",
+  "Down strongly":"impact-down-strong","Down moderately":"impact-down-strong","Down strongly":"impact-down-strong",
+  "Down mildly":"impact-down-mild","Down moderately/strongly":"impact-down-strong",
+  "Down initially, then mixed":"impact-mixed","Mixed — 'good news is bad news'":"impact-mixed",
+  "Mixed":"impact-mixed","Mixed — slight down":"impact-mixed","Down mildly":"impact-down-mild",
+  "Neutral":"impact-neutral"
+};
+
+function cls(label){ return impactMap[label] || "impact-neutral"; }
+
+function buildCard(ev){
+  const aGC = cls(ev.above.gc[0]), aNQ = cls(ev.above.nqes[0]);
+  const bGC = cls(ev.below.gc[0]), bNQ = cls(ev.below.nqes[0]);
+  return `<div class="event-card" data-category="${ev.category}" id="card-${ev.id}">
+    <div class="card-header" onclick="toggle('${ev.id}')">
+      <span class="event-tag ${ev.tag}">${ev.tagText}</span>
+      <span class="event-name">${ev.name}</span>
+      <div class="event-meta">
+        <span class="event-freq">${ev.freq}</span>
+        <span class="chevron" id="chev-${ev.id}">▼</span>
+      </div>
+    </div>
+    <div class="card-body" id="body-${ev.id}">
+      <div class="definition">${ev.definition}</div>
+      <div class="scenarios">
+        <div class="scenario above">
+          <div class="scenario-label">▲ ${ev.above.label}</div>
+          <div class="scenario-text">${ev.above.text}</div>
+          <div class="asset-block">
+            <div class="asset-row">
+              <span class="asset-name">GC</span>
+              <div class="asset-detail">
+                <div><span class="impact-badge ${aGC}">${ev.above.gc[0]}</span></div>
+                <div class="impact-reason">${ev.above.gc[1]}</div>
+              </div>
+            </div>
+            <div class="asset-row" style="margin-top:8px">
+              <span class="asset-name">NQ/ES</span>
+              <div class="asset-detail">
+                <div><span class="impact-badge ${aNQ}">${ev.above.nqes[0]}</span></div>
+                <div class="impact-reason">${ev.above.nqes[1]}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="scenario below">
+          <div class="scenario-label">▼ ${ev.below.label}</div>
+          <div class="scenario-text">${ev.below.text}</div>
+          <div class="asset-block">
+            <div class="asset-row">
+              <span class="asset-name">GC</span>
+              <div class="asset-detail">
+                <div><span class="impact-badge ${bGC}">${ev.below.gc[0]}</span></div>
+                <div class="impact-reason">${ev.below.gc[1]}</div>
+              </div>
+            </div>
+            <div class="asset-row" style="margin-top:8px">
+              <span class="asset-name">NQ/ES</span>
+              <div class="asset-detail">
+                <div><span class="impact-badge ${bNQ}">${ev.below.nqes[0]}</span></div>
+                <div class="impact-reason">${ev.below.nqes[1]}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="timing-row">
+        <div class="timing-item"><span class="timing-label">Time (CEST):</span> ${ev.cest}</div>
+        <div class="timing-item"><span class="timing-label">Release schedule:</span> ${ev.release}</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+document.getElementById("cardContainer").innerHTML = events.map(buildCard).join("");
+
+function toggle(id){
+  const body = document.getElementById("body-"+id);
+  const chev = document.getElementById("chev-"+id);
+  const open = body.classList.toggle("open");
+  chev.style.transform = open ? "rotate(180deg)" : "";
+}
+
+function filterCards(filter){
+  document.querySelectorAll(".filter-btn").forEach(b => b.classList.toggle("active", b.dataset.filter === filter));
+  events.forEach(ev => {
+    document.getElementById("card-"+ev.id).style.display =
+      (filter === "all" || ev.category === filter) ? "" : "none";
+  });
+}
+</script>
+</body>
+</html>
